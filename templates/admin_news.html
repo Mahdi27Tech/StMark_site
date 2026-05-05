@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% block title %}News – Admin{% endblock %}
+{% block extra_css %}
+<style>
+.admin-bar{background:#111;color:var(--gold);padding:10px 24px;display:flex;align-items:center;justify-content:space-between;font-size:.8rem;border-bottom:1px solid rgba(201,168,76,.2);}
+.admin-bar .admin-label{display:flex;align-items:center;gap:8px;font-weight:700;letter-spacing:1px;text-transform:uppercase;}
+.admin-nav{background:#1a1a1a;border-bottom:1px solid rgba(201,168,76,.15);padding:0 24px;}
+.admin-nav-inner{max-width:1200px;margin:0 auto;display:flex;overflow-x:auto;}
+.admin-nav a{color:rgba(255,255,255,.6);font-size:.78rem;font-weight:700;padding:13px 18px;display:flex;align-items:center;gap:6px;border-bottom:2px solid transparent;text-transform:uppercase;letter-spacing:.5px;white-space:nowrap;transition:.2s;}
+.admin-nav a:hover,.admin-nav a.active{color:var(--gold);border-bottom-color:var(--gold);}
+.admin-body{max-width:1200px;margin:0 auto;padding:32px 24px;}
+.add-form{background:white;border-radius:12px;padding:28px;box-shadow:0 2px 12px rgba(0,0,0,.07);margin-bottom:28px;}
+.add-form h3{font-family:'Playfair Display',serif;color:var(--navy);margin-bottom:20px;font-size:1.1rem;}
+.form-group textarea{width:100%;padding:10px 14px;border:1.5px solid #ddd;border-radius:8px;font-family:'Raleway',sans-serif;font-size:.9rem;outline:none;min-height:120px;}
+</style>
+{% endblock %}
+{% block content %}
+<div class="admin-bar"><div class="admin-label"><i class="fas fa-shield-alt"></i>Administrator Panel</div><a href="{{ url_for('admin_logout') }}" style="color:rgba(255,255,255,.5);font-size:.78rem;"><i class="fas fa-sign-out-alt"></i>Logout</a></div>
+<div class="admin-nav"><div class="admin-nav-inner">
+  <a href="{{ url_for('admin_dashboard') }}"><i class="fas fa-tachometer-alt"></i>Dashboard</a>
+  <a href="{{ url_for('admin_students') }}"><i class="fas fa-user-graduate"></i>Students</a>
+  <a href="{{ url_for('admin_teachers') }}"><i class="fas fa-chalkboard-teacher"></i>Teachers</a>
+  <a href="{{ url_for('admin_staff') }}"><i class="fas fa-users"></i>Staff</a>
+  <a href="{{ url_for('admin_subjects') }}"><i class="fas fa-book"></i>Subjects</a>
+  <a href="{{ url_for('admin_fees') }}"><i class="fas fa-money-bill"></i>Fees</a>
+  <a href="{{ url_for('admin_news') }}" class="active"><i class="fas fa-newspaper"></i>News</a>
+  <a href="{{ url_for('admin_gallery') }}"><i class="fas fa-images"></i>Gallery</a>
+  <a href="{{ url_for('admin_collaborations') }}"><i class="fas fa-handshake"></i>Collaborations</a>
+</div></div>
+<div class="admin-body">
+  <div class="section-title">Manage <span>News & Articles</span></div><div class="divider"></div>
+  <div class="add-form">
+    <h3><i class="fas fa-pen" style="color:var(--gold);"></i> Publish New Article</h3>
+    <form method="POST" enctype="multipart/form-data"><input type="hidden" name="action" value="add"/>
+      <div class="form-group"><label>Title</label><input type="text" name="title" required placeholder="Article headline"/></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+        <div class="form-group"><label>Category</label>
+          <select name="category">
+            <option value="general">General</option><option value="sports">Sports</option>
+            <option value="innovations">Innovations</option><option value="academics">Academics</option>
+            <option value="events">Events</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Featured Image</label><input type="file" name="image" accept="image/*"/></div>
+      </div>
+      <div class="form-group"><label>Content</label><textarea name="content" required placeholder="Write the full article content here..."></textarea></div>
+      <button type="submit" class="btn btn-gold"><i class="fas fa-paper-plane"></i>Publish Article</button>
+    </form>
+  </div>
+  <div class="card"><div class="table-wrap"><table>
+    <tr><th>Title</th><th>Category</th><th>Published</th><th>Status</th><th>Actions</th></tr>
+    {% for n in news %}
+    <tr>
+      <td><strong>{{ n.title[:60] }}</strong></td>
+      <td>{{ n.category }}</td>
+      <td>{{ n.published_at.strftime('%d %b %Y') }}</td>
+      <td><span class="badge-pill {% if n.is_published %}badge-paid{% else %}badge-pending{% endif %}">{% if n.is_published %}Published{% else %}Draft{% endif %}</span></td>
+      <td>
+        <form method="POST" style="display:inline;"><input type="hidden" name="action" value="toggle"><input type="hidden" name="id" value="{{ n.id }}"><button type="submit" class="btn btn-outline" style="padding:4px 10px;font-size:.7rem;">{% if n.is_published %}Unpublish{% else %}Publish{% endif %}</button></form>
+        <form method="POST" style="display:inline;" onsubmit="return confirm('Delete?')"><input type="hidden" name="action" value="delete"><input type="hidden" name="id" value="{{ n.id }}"><button type="submit" class="btn" style="padding:4px 10px;font-size:.7rem;background:#fee;color:var(--danger);border:1px solid var(--danger);border-radius:20px;"><i class="fas fa-trash"></i></button></form>
+      </td>
+    </tr>
+    {% else %}<tr><td colspan="5" style="text-align:center;padding:32px;color:var(--muted);">No articles yet.</td></tr>{% endfor %}
+  </table></div></div>
+</div>
+{% endblock %}

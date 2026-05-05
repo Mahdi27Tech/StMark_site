@@ -1,0 +1,339 @@
+{% extends 'base.html' %}
+{% block title %}Home – St Mark Vocational Secondary School{% endblock %}
+
+{% block extra_css %}
+<style>
+/* ── HERO SLIDER ── */
+.hero-section{
+  display:grid;grid-template-columns:1fr 1fr;min-height:520px;
+  background:var(--navy);overflow:hidden;
+}
+.slider-wrap{position:relative;overflow:hidden;min-height:520px;}
+.slide{
+  position:absolute;inset:0;opacity:0;transition:opacity .8s ease;
+  background:linear-gradient(135deg,#0A1628,#1E3F6E);
+}
+.slide.active{opacity:1;}
+.slide img{width:100%;height:100%;object-fit:cover;opacity:.85;}
+.slide-placeholder{
+  width:100%;height:100%;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(135deg,var(--navy),var(--mid-blue));
+  font-size:4rem;
+}
+.slider-dots{
+  position:absolute;bottom:16px;left:50%;transform:translateX(-50%);
+  display:flex;gap:8px;z-index:10;
+}
+.dot{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.4);border:none;cursor:pointer;transition:.2s;}
+.dot.active{background:var(--gold);width:24px;border-radius:4px;}
+.slide-overlay{
+  position:absolute;inset:0;background:linear-gradient(to right, transparent 60%, var(--navy));
+  pointer-events:none;
+}
+
+/* ── HERO CONTENT ── */
+.hero-content{
+  display:flex;flex-direction:column;justify-content:center;
+  padding:60px 48px;color:white;background:var(--navy);position:relative;z-index:1;
+}
+.hero-content::before{
+  content:'';position:absolute;top:0;left:-40px;bottom:0;width:80px;
+  background:var(--navy);transform:skewX(-3deg);z-index:-1;
+}
+.hero-eyebrow{
+  font-size:.72rem;letter-spacing:3px;color:var(--gold);text-transform:uppercase;
+  margin-bottom:16px;display:flex;align-items:center;gap:8px;
+}
+.hero-eyebrow::before{content:'';width:32px;height:1px;background:var(--gold);}
+.hero-title{font-family:'Playfair Display',serif;font-size:2.6rem;line-height:1.2;margin-bottom:20px;}
+.hero-title .highlight{color:var(--gold);}
+.hero-desc{color:rgba(255,255,255,.7);line-height:1.8;font-size:.95rem;margin-bottom:28px;}
+.hero-stats{display:flex;gap:28px;margin-bottom:28px;}
+.stat-item{text-align:center;}
+.stat-num{font-family:'Playfair Display',serif;font-size:1.8rem;color:var(--gold);font-weight:700;}
+.stat-label{font-size:.7rem;color:rgba(255,255,255,.6);letter-spacing:1px;text-transform:uppercase;}
+.hero-btns{display:flex;gap:12px;flex-wrap:wrap;}
+
+/* ── INFRASTRUCTURE ── */
+.infra-section{padding:72px 24px;background:white;}
+.infra-grid{
+  max-width:1200px;margin:0 auto;
+  display:grid;grid-template-columns:repeat(3,1fr);gap:28px;
+}
+.infra-card{
+  border-radius:12px;overflow:hidden;
+  box-shadow:0 4px 20px rgba(0,0,0,.08);transition:.3s;position:relative;
+}
+.infra-card:hover{transform:translateY(-6px);box-shadow:0 12px 40px rgba(0,0,0,.15);}
+.infra-card .img-wrap{
+  height:200px;background:linear-gradient(135deg,var(--navy),var(--mid-blue));
+  display:flex;align-items:center;justify-content:center;font-size:3.5rem;
+  position:relative;overflow:hidden;
+}
+.infra-card .img-wrap img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0;}
+.infra-card .infra-body{padding:20px;}
+.infra-card .infra-title{font-family:'Playfair Display',serif;font-size:1.05rem;color:var(--navy);margin-bottom:8px;}
+.infra-card .infra-desc{font-size:.84rem;color:var(--muted);line-height:1.6;}
+.infra-card .infra-icon{
+  position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:50%;
+  background:var(--gold);display:flex;align-items:center;justify-content:center;
+  color:var(--navy);font-size:.9rem;
+}
+
+/* ── LEVELS SECTION ── */
+.levels-section{
+  padding:64px 24px;
+  background:linear-gradient(135deg,var(--navy) 0%,var(--deep-blue) 100%);
+}
+.levels-grid{max-width:1000px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:32px;}
+.level-card{
+  background:rgba(255,255,255,.05);border:1px solid rgba(201,168,76,.3);
+  border-radius:16px;padding:36px;color:white;position:relative;overflow:hidden;
+  transition:.3s;
+}
+.level-card:hover{background:rgba(255,255,255,.08);border-color:var(--gold);}
+.level-card::before{
+  content:'';position:absolute;top:-30px;right:-30px;
+  width:100px;height:100px;border-radius:50%;
+  background:rgba(201,168,76,.08);
+}
+.level-card .level-badge{
+  display:inline-flex;align-items:center;gap:6px;
+  background:var(--gold);color:var(--navy);
+  padding:4px 14px;border-radius:20px;font-size:.72rem;font-weight:700;
+  letter-spacing:1px;text-transform:uppercase;margin-bottom:16px;
+}
+.level-card h3{font-family:'Playfair Display',serif;font-size:1.6rem;margin-bottom:12px;}
+.level-card p{color:rgba(255,255,255,.7);font-size:.88rem;line-height:1.7;margin-bottom:20px;}
+.level-features{list-style:none;display:flex;flex-direction:column;gap:8px;}
+.level-features li{
+  font-size:.83rem;color:rgba(255,255,255,.75);
+  display:flex;align-items:center;gap:8px;
+}
+.level-features li i{color:var(--gold);}
+
+/* ── NEWS ── */
+.news-section{padding:72px 24px;background:var(--light);}
+.news-grid{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:28px;}
+.news-card{background:white;border-radius:12px;overflow:hidden;box-shadow:0 2px 16px rgba(0,0,0,.07);transition:.3s;}
+.news-card:hover{transform:translateY(-4px);box-shadow:0 8px 32px rgba(0,0,0,.12);}
+.news-card .img-wrap{
+  height:180px;background:linear-gradient(135deg,var(--deep-blue),var(--mid-blue));
+  display:flex;align-items:center;justify-content:center;font-size:3rem;overflow:hidden;
+}
+.news-card .img-wrap img{width:100%;height:100%;object-fit:cover;}
+.news-card .news-body{padding:20px;}
+.news-cat{font-size:.7rem;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold);font-weight:700;margin-bottom:8px;}
+.news-card h4{font-family:'Playfair Display',serif;font-size:1rem;color:var(--navy);margin-bottom:8px;line-height:1.4;}
+.news-card p{font-size:.83rem;color:var(--muted);line-height:1.6;margin-bottom:16px;}
+.news-card .news-date{font-size:.75rem;color:rgba(0,0,0,.4);}
+
+/* ── SECTION HEADER ── */
+.section-header{text-align:center;margin-bottom:48px;}
+.section-header .section-title{font-size:2.2rem;}
+
+/* ── COLLABS ── */
+.collab-section{padding:48px 24px;background:white;border-top:1px solid #f0f0f0;}
+.collab-strip{max-width:1100px;margin:0 auto;display:flex;gap:40px;align-items:center;justify-content:center;flex-wrap:wrap;}
+.collab-item{text-align:center;color:var(--muted);font-size:.8rem;font-weight:600;opacity:.6;transition:.2s;}
+.collab-item:hover{opacity:1;color:var(--navy);}
+.collab-item i{font-size:2rem;display:block;margin-bottom:4px;}
+
+/* ── CTA ── */
+.cta-section{
+  padding:64px 24px;text-align:center;
+  background:linear-gradient(135deg,var(--gold) 0%,var(--accent) 100%);
+}
+.cta-section h2{font-family:'Playfair Display',serif;font-size:2rem;color:var(--navy);margin-bottom:12px;}
+.cta-section p{color:rgba(10,22,40,.7);margin-bottom:28px;}
+
+@media(max-width:900px){
+  .hero-section{grid-template-columns:1fr;min-height:auto;}
+  .slider-wrap{min-height:300px;}
+  .hero-content{padding:40px 28px;}
+  .infra-grid{grid-template-columns:1fr 1fr;}
+  .levels-grid{grid-template-columns:1fr;}
+  .news-grid{grid-template-columns:1fr 1fr;}
+}
+@media(max-width:600px){
+  .infra-grid,.news-grid{grid-template-columns:1fr;}
+  .hero-title{font-size:1.8rem;}
+  .hero-stats{gap:16px;}
+}
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- HERO -->
+<section class="hero-section">
+  <!-- SLIDER -->
+  <div class="slider-wrap">
+    {% if hero_images %}
+      {% for img in hero_images %}
+      <div class="slide {% if loop.first %}active{% endif %}">
+        <img src="{{ url_for('static',filename=img.file_path) }}" alt="{{ img.title }}"/>
+      </div>
+      {% endfor %}
+    {% else %}
+      <div class="slide active"><div class="slide-placeholder">🏫</div></div>
+      <div class="slide"><div class="slide-placeholder">📚</div></div>
+      <div class="slide"><div class="slide-placeholder">🎓</div></div>
+      <div class="slide"><div class="slide-placeholder">⚽</div></div>
+      <div class="slide"><div class="slide-placeholder">🔬</div></div>
+    {% endif %}
+    <div class="slide-overlay"></div>
+    <div class="slider-dots" id="sliderDots"></div>
+  </div>
+  <!-- CONTENT -->
+  <div class="hero-content">
+    <div class="hero-eyebrow">Est. 2008</div>
+    <h1 class="hero-title">
+      St Mark<br><span class="highlight">Vocational</span><br>Secondary School
+    </h1>
+    <p class="hero-desc">
+      Shaping tomorrow's leaders through academic excellence, vocational skills, and holistic development. From O-Level to A-Level — we invest in every student's future.
+    </p>
+    <div class="hero-stats">
+      <div class="stat-item"><div class="stat-num">500+</div><div class="stat-label">Students</div></div>
+      <div class="stat-item"><div class="stat-num">40+</div><div class="stat-label">Teachers</div></div>
+      <div class="stat-item"><div class="stat-num">20+</div><div class="stat-label">Subjects</div></div>
+    </div>
+    <div class="hero-btns">
+      <a href="{{ url_for('about') }}" class="btn btn-gold"><i class="fas fa-info-circle"></i> About Us</a>
+      <a href="{{ url_for('student_login') }}" class="btn btn-outline"><i class="fas fa-sign-in-alt"></i> Student Portal</a>
+    </div>
+  </div>
+</section>
+
+<!-- INFRASTRUCTURE -->
+<section class="infra-section">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-title">Our <span>Infrastructure</span></div>
+      <div class="divider" style="margin:12px auto 16px;"></div>
+      <p class="section-sub">World-class facilities built to inspire learning, creativity, and excellence</p>
+    </div>
+    <div class="infra-grid">
+      {% set facilities = [
+        ('fas fa-flask','Science Laboratories','Fully equipped Chemistry, Biology and Physics labs with modern apparatus and safety equipment for practical learning.'),
+        ('fas fa-laptop-code','Computer Lab','State-of-the-art computers with internet connectivity for ICT education and digital literacy programs.'),
+        ('fas fa-book','Library','A well-stocked library with thousands of books, journals, e-resources, and quiet study spaces.'),
+        ('fas fa-futbol','Sports Grounds','Expansive football pitch, basketball and netball courts, and athletics track for a well-rounded student life.'),
+        ('fas fa-tools','Vocational Workshops','Workshops for carpentry, tailoring, automotive, and other vocational courses with professional-grade equipment.'),
+        ('fas fa-utensils','School Dining Hall','Spacious, hygienic dining facility serving nutritious meals to all students throughout the school day.'),
+      ] %}
+      {% for icon, title, desc in facilities %}
+      <div class="infra-card">
+        <div class="img-wrap">{{ title[0] }}<div class="infra-icon"><i class="{{ icon }}"></i></div></div>
+        <div class="infra-body">
+          <div class="infra-title">{{ title }}</div>
+          <p class="infra-desc">{{ desc }}</p>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- LEVELS -->
+<section class="levels-section">
+  <div class="container">
+    <div class="section-header" style="margin-bottom:40px;">
+      <h2 class="section-title" style="color:white;">Our Academic <span>Programs</span></h2>
+      <div class="divider" style="margin:12px auto;"></div>
+      <p style="color:rgba(255,255,255,.6);">Catering to every stage of secondary education</p>
+    </div>
+    <div class="levels-grid">
+      <div class="level-card">
+        <div class="level-badge"><i class="fas fa-star"></i> O-Level</div>
+        <h3>Senior 1 – 4</h3>
+        <p>Our O-Level program provides a strong academic foundation with a balanced curriculum of core and vocational subjects, preparing students for the Uganda Certificate of Education (UCE).</p>
+        <ul class="level-features">
+          <li><i class="fas fa-check"></i>English, Mathematics & Sciences</li>
+          <li><i class="fas fa-check"></i>Humanities: History, Geography, CRE</li>
+          <li><i class="fas fa-check"></i>Vocational: Carpentry, Tailoring, Agriculture</li>
+          <li><i class="fas fa-check"></i>Computer Studies & ICT</li>
+          <li><i class="fas fa-check"></i>Commerce & Entrepreneurship</li>
+        </ul>
+      </div>
+      <div class="level-card">
+        <div class="level-badge"><i class="fas fa-trophy"></i> A-Level</div>
+        <h3>Senior 5 – 6</h3>
+        <p>Our A-Level program offers specialized subject combinations for Sciences, Arts, and Commerce streams, preparing students for the Uganda Advanced Certificate of Education (UACE).</p>
+        <ul class="level-features">
+          <li><i class="fas fa-check"></i>Sciences: Physics, Chemistry, Biology, Maths</li>
+          <li><i class="fas fa-check"></i>Arts: Literature, History, Divinity</li>
+          <li><i class="fas fa-check"></i>Commerce: Economics, Entrepreneurship</li>
+          <li><i class="fas fa-check"></i>ICT & Technical Drawing</li>
+          <li><i class="fas fa-check"></i>General Paper & subsidiary subjects</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- NEWS -->
+{% if news %}
+<section class="news-section">
+  <div class="container">
+    <div class="section-header">
+      <h2 class="section-title">Latest <span>News</span></h2>
+      <div class="divider" style="margin:12px auto 16px;"></div>
+      <p class="section-sub">Stay up to date with happenings at St Mark</p>
+    </div>
+    <div class="news-grid">
+      {% for n in news %}
+      <a href="{{ url_for('news_detail', nid=n.id) }}" class="news-card">
+        <div class="img-wrap">
+          {% if n.image %}<img src="{{ url_for('static',filename=n.image) }}" alt="{{ n.title }}"/>
+          {% else %}{% set icons={'sports':'⚽','innovations':'💡','general':'📰'} %}{{ icons.get(n.category,'📰') }}{% endif %}
+        </div>
+        <div class="news-body">
+          <div class="news-cat">{{ n.category }}</div>
+          <h4>{{ n.title }}</h4>
+          <p>{{ n.content[:120] }}...</p>
+          <span class="news-date"><i class="fas fa-calendar"></i> {{ n.published_at.strftime('%d %b %Y') }}</span>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+    <div style="text-align:center;margin-top:36px;">
+      <a href="{{ url_for('news') }}" class="btn btn-outline"><i class="fas fa-newspaper"></i> View All News</a>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- CTA -->
+<section class="cta-section">
+  <h2>Ready to Join St Mark?</h2>
+  <p>Give your child the best start with quality vocational and academic education</p>
+  <a href="{{ url_for('about') }}" class="btn btn-navy"><i class="fas fa-envelope"></i> Contact Admissions</a>
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function(){
+  const slides=document.querySelectorAll('.slide');
+  const dotsWrap=document.getElementById('sliderDots');
+  let cur=0;
+  slides.forEach((_,i)=>{
+    const d=document.createElement('button');
+    d.className='dot'+(i===0?' active':'');
+    d.onclick=()=>goTo(i);
+    dotsWrap.appendChild(d);
+  });
+  function goTo(n){
+    slides[cur].classList.remove('active');
+    dotsWrap.children[cur].classList.remove('active');
+    cur=n;
+    slides[cur].classList.add('active');
+    dotsWrap.children[cur].classList.add('active');
+  }
+  if(slides.length>1) setInterval(()=>goTo((cur+1)%slides.length),5000);
+})();
+</script>
+{% endblock %}

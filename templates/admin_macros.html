@@ -1,0 +1,19 @@
+{% macro admin_shell(active_page) %}
+<div class="admin-bar">
+  <div class="admin-label"><i class="fas fa-shield-alt"></i> Administrator Panel – St Mark VSS</div>
+  <a href="{{ url_for('admin_logout') }}" style="color:rgba(255,255,255,.5);font-size:.78rem;"><i class="fas fa-sign-out-alt"></i> Logout</a>
+</div>
+<div class="admin-nav">
+  <div class="admin-nav-inner">
+    <a href="{{ url_for('admin_dashboard') }}" {% if active_page=='dashboard' %}class="active"{% endif %}><i class="fas fa-tachometer-alt"></i>Dashboard</a>
+    <a href="{{ url_for('admin_students') }}" {% if active_page=='students' %}class="active"{% endif %}><i class="fas fa-user-graduate"></i>Students</a>
+    <a href="{{ url_for('admin_teachers') }}" {% if active_page=='teachers' %}class="active"{% endif %}><i class="fas fa-chalkboard-teacher"></i>Teachers</a>
+    <a href="{{ url_for('admin_staff') }}" {% if active_page=='staff' %}class="active"{% endif %}><i class="fas fa-users"></i>Staff</a>
+    <a href="{{ url_for('admin_subjects') }}" {% if active_page=='subjects' %}class="active"{% endif %}><i class="fas fa-book"></i>Subjects</a>
+    <a href="{{ url_for('admin_fees') }}" {% if active_page=='fees' %}class="active"{% endif %}><i class="fas fa-money-bill"></i>Fees</a>
+    <a href="{{ url_for('admin_news') }}" {% if active_page=='news' %}class="active"{% endif %}><i class="fas fa-newspaper"></i>News</a>
+    <a href="{{ url_for('admin_gallery') }}" {% if active_page=='gallery' %}class="active"{% endif %}><i class="fas fa-images"></i>Gallery</a>
+    <a href="{{ url_for('admin_collaborations') }}" {% if active_page=='collabs' %}class="active"{% endif %}><i class="fas fa-handshake"></i>Collaborations</a>
+  </div>
+</div>
+{% endmacro %}

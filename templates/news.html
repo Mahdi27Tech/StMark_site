@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% block title %}News & Events – St Mark{% endblock %}
+{% block extra_css %}
+<style>
+.news-hero{background:linear-gradient(135deg,var(--navy),var(--deep-blue));padding:60px 24px;text-align:center;color:white;}
+.news-hero h1{font-family:'Playfair Display',serif;font-size:2.6rem;margin-bottom:12px;}
+.news-hero p{color:rgba(255,255,255,.7);}
+.news-body{padding:56px 24px;}
+.news-grid{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:28px;}
+.news-card{background:white;border-radius:14px;overflow:hidden;box-shadow:0 2px 16px rgba(0,0,0,.08);transition:.3s;display:flex;flex-direction:column;}
+.news-card:hover{transform:translateY(-5px);box-shadow:0 12px 40px rgba(0,0,0,.14);}
+.nc-img{height:200px;background:linear-gradient(135deg,var(--deep-blue),var(--mid-blue));display:flex;align-items:center;justify-content:center;font-size:3.5rem;overflow:hidden;position:relative;}
+.nc-img img{width:100%;height:100%;object-fit:cover;}
+.nc-cat{position:absolute;top:12px;left:12px;background:var(--gold);color:var(--navy);font-size:.65rem;font-weight:700;padding:4px 10px;border-radius:12px;letter-spacing:1px;text-transform:uppercase;}
+.nc-body{padding:22px;flex:1;display:flex;flex-direction:column;}
+.nc-date{font-size:.73rem;color:var(--muted);margin-bottom:8px;display:flex;align-items:center;gap:5px;}
+.nc-body h3{font-family:'Playfair Display',serif;font-size:1.05rem;color:var(--navy);margin-bottom:10px;line-height:1.4;}
+.nc-body p{font-size:.85rem;color:var(--muted);line-height:1.7;flex:1;}
+.nc-body .read-more{margin-top:14px;font-size:.78rem;color:var(--gold);font-weight:700;display:flex;align-items:center;gap:4px;}
+.empty-state{text-align:center;padding:80px 20px;color:var(--muted);}
+.empty-state i{font-size:3rem;color:#ddd;display:block;margin-bottom:16px;}
+@media(max-width:800px){.news-grid{grid-template-columns:1fr 1fr;}}
+@media(max-width:500px){.news-grid{grid-template-columns:1fr;}}
+</style>
+{% endblock %}
+{% block content %}
+<section class="news-hero">
+  <h1>News <span style="color:var(--gold);">&amp; Events</span></h1>
+  <p>Stay informed about the latest happenings at St Mark Vocational Secondary School</p>
+</section>
+<section class="news-body">
+  {% if news %}
+  <div class="news-grid">
+    {% for n in news %}
+    <a href="{{ url_for('news_detail', nid=n.id) }}" class="news-card">
+      <div class="nc-img">
+        {% if n.image %}<img src="{{ url_for('static',filename=n.image) }}" alt="{{ n.title }}"/>{% else %}
+        {% set icons={'sports':'⚽','innovations':'💡','academics':'📚','events':'🎉','general':'📰'} %}{{ icons.get(n.category,'📰') }}{% endif %}
+        <span class="nc-cat">{{ n.category }}</span>
+      </div>
+      <div class="nc-body">
+        <div class="nc-date"><i class="fas fa-calendar"></i>{{ n.published_at.strftime('%d %B %Y') }}</div>
+        <h3>{{ n.title }}</h3>
+        <p>{{ n.content[:150] }}...</p>
+        <span class="read-more">Read more <i class="fas fa-arrow-right"></i></span>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <i class="fas fa-newspaper"></i>
+    <h3 style="color:var(--navy);">No news published yet</h3>
+    <p>Check back soon for news and updates from St Mark!</p>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

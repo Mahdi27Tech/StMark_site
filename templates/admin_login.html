@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block title %}Admin Login – St Mark{% endblock %}
+{% block extra_css %}
+<style>
+.admin-login-page{min-height:80vh;display:flex;align-items:center;justify-content:center;padding:40px 24px;
+  background:#0d0d0d;background-image:repeating-linear-gradient(45deg,rgba(201,168,76,.03) 0,rgba(201,168,76,.03) 1px,transparent 0,transparent 50%);}
+.admin-card{background:#111;border:1px solid rgba(201,168,76,.3);border-radius:20px;padding:48px;max-width:420px;width:100%;box-shadow:0 20px 80px rgba(0,0,0,.8);}
+.admin-card .lock-icon{width:72px;height:72px;background:rgba(201,168,76,.1);border:2px solid var(--gold);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.8rem;color:var(--gold);margin:0 auto 24px;}
+.admin-card h2{font-family:'Playfair Display',serif;text-align:center;color:var(--gold);font-size:1.4rem;margin-bottom:6px;}
+.admin-card p{text-align:center;color:rgba(255,255,255,.5);font-size:.83rem;margin-bottom:28px;}
+.admin-card .form-group label{color:rgba(255,255,255,.7);}
+.admin-card .form-group input{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.1);color:white;}
+.admin-card .form-group input:focus{border-color:var(--gold);}
+.admin-warning{background:rgba(201,168,76,.08);border:1px solid rgba(201,168,76,.2);border-radius:8px;padding:12px;font-size:.75rem;color:rgba(201,168,76,.7);text-align:center;margin-top:20px;}
+</style>
+{% endblock %}
+{% block content %}
+<div class="admin-login-page">
+  <div class="admin-card">
+    <div class="lock-icon"><i class="fas fa-lock"></i></div>
+    <h2>Restricted Admin Access</h2>
+    <p>This area is for authorised technical administrators only.</p>
+    <form method="POST">
+      <div class="form-group">
+        <label>Administrator Password</label>
+        <input type="password" name="password" placeholder="Enter admin password" required autocomplete="off"/>
+      </div>
+      <button type="submit" class="btn btn-gold" style="width:100%;justify-content:center;padding:13px;">
+        <i class="fas fa-key"></i> Authenticate
+      </button>
+    </form>
+    <div class="admin-warning"><i class="fas fa-shield-alt"></i> Unauthorised access is prohibited and logged. This page is not linked anywhere on the public site.</div>
+  </div>
+</div>
+{% endblock %}

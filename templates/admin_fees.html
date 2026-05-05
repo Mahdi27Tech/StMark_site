@@ -1,0 +1,79 @@
+{% extends 'base.html' %}{% block title %}Fees – Admin{% endblock %}
+{% block extra_css %}<style>
+.admin-bar{background:#111;color:var(--gold);padding:10px 24px;display:flex;align-items:center;justify-content:space-between;font-size:.8rem;border-bottom:1px solid rgba(201,168,76,.2);}.admin-bar .admin-label{display:flex;align-items:center;gap:8px;font-weight:700;letter-spacing:1px;text-transform:uppercase;}.admin-nav{background:#1a1a1a;border-bottom:1px solid rgba(201,168,76,.15);padding:0 24px;}.admin-nav-inner{max-width:1200px;margin:0 auto;display:flex;overflow-x:auto;}.admin-nav a{color:rgba(255,255,255,.6);font-size:.78rem;font-weight:700;padding:13px 18px;display:flex;align-items:center;gap:6px;border-bottom:2px solid transparent;text-transform:uppercase;letter-spacing:.5px;white-space:nowrap;transition:.2s;}.admin-nav a:hover,.admin-nav a.active{color:var(--gold);border-bottom-color:var(--gold);}.admin-body{max-width:1200px;margin:0 auto;padding:32px 24px;}.add-form{background:white;border-radius:12px;padding:28px;box-shadow:0 2px 12px rgba(0,0,0,.07);margin-bottom:28px;}.add-form h3{font-family:'Playfair Display',serif;color:var(--navy);margin-bottom:20px;font-size:1.1rem;display:flex;align-items:center;gap:8px;}
+.progress-bar{height:6px;background:#f0f0f0;border-radius:3px;overflow:hidden;min-width:80px;}
+.progress-fill{height:100%;border-radius:3px;}
+.progress-fill.full{background:#27ae60;}.progress-fill.partial{background:#f39c12;}.progress-fill.low{background:#c0392b;}
+</style>{% endblock %}
+{% block content %}
+<div class="admin-bar"><div class="admin-label"><i class="fas fa-shield-alt"></i>Administrator Panel</div><a href="{{ url_for('admin_logout') }}" style="color:rgba(255,255,255,.5);font-size:.78rem;"><i class="fas fa-sign-out-alt"></i>Logout</a></div>
+<div class="admin-nav"><div class="admin-nav-inner">
+  <a href="{{ url_for('admin_dashboard') }}"><i class="fas fa-tachometer-alt"></i>Dashboard</a>
+  <a href="{{ url_for('admin_students') }}"><i class="fas fa-user-graduate"></i>Students</a>
+  <a href="{{ url_for('admin_teachers') }}"><i class="fas fa-chalkboard-teacher"></i>Teachers</a>
+  <a href="{{ url_for('admin_staff') }}"><i class="fas fa-users"></i>Staff</a>
+  <a href="{{ url_for('admin_subjects') }}"><i class="fas fa-book"></i>Subjects</a>
+  <a href="{{ url_for('admin_fees') }}" class="active"><i class="fas fa-money-bill"></i>Fees</a>
+  <a href="{{ url_for('admin_news') }}"><i class="fas fa-newspaper"></i>News</a>
+  <a href="{{ url_for('admin_gallery') }}"><i class="fas fa-images"></i>Gallery</a>
+  <a href="{{ url_for('admin_collaborations') }}"><i class="fas fa-handshake"></i>Collaborations</a>
+</div></div>
+<div class="admin-body">
+  <div class="section-title">Fees <span>Management</span></div><div class="divider"></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:24px;">
+    <div class="add-form">
+      <h3><i class="fas fa-plus-circle" style="color:var(--gold);"></i>Add Fee Record</h3>
+      <form method="POST"><input type="hidden" name="action" value="add"/>
+        <div class="form-group"><label>Student</label>
+          <select name="student_id" required>
+            <option value="">-- Select Student --</option>
+            {% for s in students %}<option value="{{ s.id }}">{{ s.full_name }} ({{ s.form }})</option>{% endfor %}
+          </select>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+          <div class="form-group"><label>Term</label><select name="term" required><option>Term 1</option><option>Term 2</option><option>Term 3</option></select></div>
+          <div class="form-group"><label>Year</label><input type="number" name="year" value="2024" required/></div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+          <div class="form-group"><label>Total Fee (UGX)</label><input type="number" name="total_fee" required placeholder="e.g. 450000"/></div>
+          <div class="form-group"><label>Amount Paid (UGX)</label><input type="number" name="amount_paid" placeholder="0"/></div>
+        </div>
+        <div class="form-group"><label>Remarks</label><input type="text" name="remarks" placeholder="Optional note"/></div>
+        <button type="submit" class="btn btn-gold"><i class="fas fa-plus"></i>Add Record</button>
+      </form>
+    </div>
+    <div class="add-form">
+      <h3><i class="fas fa-money-check-alt" style="color:var(--gold);"></i>Update Payment</h3>
+      <form method="POST"><input type="hidden" name="action" value="update_payment"/>
+        <div class="form-group"><label>Select Fee Record</label>
+          <select name="id" required>
+            <option value="">-- Select Record --</option>
+            {% for f in fees %}<option value="{{ f.id }}">{{ f.student.full_name }} – {{ f.term }} {{ f.year }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="form-group"><label>New Amount Paid (UGX)</label><input type="number" name="amount_paid" required placeholder="Total paid so far"/></div>
+        <button type="submit" class="btn btn-navy"><i class="fas fa-save"></i>Update Payment</button>
+      </form>
+    </div>
+  </div>
+  <div class="card"><div class="table-wrap"><table>
+    <tr><th>Student</th><th>Form</th><th>Term</th><th>Year</th><th>Total Fee</th><th>Paid</th><th>Balance</th><th>Progress</th><th>Status</th></tr>
+    {% for f in fees %}
+    <tr>
+      <td><strong>{{ f.student.full_name }}</strong></td>
+      <td>{{ f.student.form }}</td><td>{{ f.term }}</td><td>{{ f.year }}</td>
+      <td>{{ '{:,.0f}'.format(f.total_fee) }}</td>
+      <td style="color:#27ae60;font-weight:700;">{{ '{:,.0f}'.format(f.amount_paid) }}</td>
+      <td style="color:#c0392b;font-weight:700;">{{ '{:,.0f}'.format(f.balance) }}</td>
+      <td>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <div class="progress-bar"><div class="progress-fill {% if f.percent_paid>=100 %}full{% elif f.percent_paid>=50 %}partial{% else %}low{% endif %}" style="width:{{ [f.percent_paid,100]|min }}%;"></div></div>
+          <span style="font-size:.72rem;font-weight:700;">{{ f.percent_paid }}%</span>
+        </div>
+      </td>
+      <td><span class="badge-pill {% if f.status=='Fully Paid' %}badge-paid{% elif f.status=='Partial' %}badge-partial{% else %}badge-pending{% endif %}">{{ f.status }}</span></td>
+    </tr>
+    {% else %}<tr><td colspan="9" style="text-align:center;padding:32px;color:var(--muted);">No fee records yet.</td></tr>{% endfor %}
+  </table></div></div>
+</div>
+{% endblock %}

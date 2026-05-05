@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+{% block title %}Collaborations – St Mark{% endblock %}
+{% block extra_css %}
+<style>
+.page-banner{background:linear-gradient(135deg,var(--navy),var(--deep-blue));padding:70px 24px;text-align:center;color:white;position:relative;overflow:hidden;}
+.page-banner::after{content:'🤝';position:absolute;right:5%;top:50%;transform:translateY(-50%);font-size:8rem;opacity:.06;}
+.page-banner h1{font-family:'Playfair Display',serif;font-size:2.8rem;margin-bottom:12px;}
+.page-banner p{color:rgba(255,255,255,.7);max-width:550px;margin:0 auto;}
+.collab-body{padding:64px 24px;}
+.collab-grid{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:28px;}
+.collab-card{background:white;border-radius:14px;padding:32px;text-align:center;box-shadow:0 2px 14px rgba(0,0,0,.08);transition:.3s;border-top:3px solid transparent;}
+.collab-card:hover{transform:translateY(-5px);box-shadow:0 12px 40px rgba(0,0,0,.12);border-top-color:var(--gold);}
+.collab-logo{width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,var(--navy),var(--mid-blue));display:flex;align-items:center;justify-content:center;margin:0 auto 16px;overflow:hidden;font-size:2rem;color:var(--gold);}
+.collab-logo img{width:100%;height:100%;object-fit:cover;}
+.collab-card h4{font-family:'Playfair Display',serif;color:var(--navy);margin-bottom:8px;font-size:1.05rem;}
+.collab-card .since{font-size:.72rem;color:var(--gold);font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:10px;}
+.collab-card p{font-size:.84rem;color:var(--muted);line-height:1.7;margin-bottom:16px;}
+.collab-card a.visit{font-size:.78rem;color:var(--gold);font-weight:700;display:inline-flex;align-items:center;gap:4px;}
+.why-section{padding:64px 24px;background:var(--light);}
+.why-grid{max-width:1000px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:24px;}
+.why-card{background:white;border-radius:12px;padding:28px;text-align:center;box-shadow:0 2px 10px rgba(0,0,0,.07);}
+.why-icon{width:52px;height:52px;border-radius:50%;background:var(--gold);display:flex;align-items:center;justify-content:center;font-size:1.2rem;color:var(--navy);margin:0 auto 16px;}
+.why-card h4{font-family:'Playfair Display',serif;color:var(--navy);margin-bottom:8px;}
+.why-card p{font-size:.84rem;color:var(--muted);line-height:1.7;}
+.cta-collab{padding:56px 24px;text-align:center;background:linear-gradient(135deg,var(--navy),var(--deep-blue));color:white;}
+.cta-collab h2{font-family:'Playfair Display',serif;font-size:1.8rem;color:var(--gold);margin-bottom:12px;}
+.cta-collab p{color:rgba(255,255,255,.7);margin-bottom:24px;}
+@media(max-width:800px){.collab-grid,.why-grid{grid-template-columns:1fr 1fr;}}
+@media(max-width:500px){.collab-grid,.why-grid{grid-template-columns:1fr;}}
+</style>
+{% endblock %}
+{% block content %}
+<div class="page-banner">
+  <h1>Our <span style="color:var(--gold);">Collaborations</span></h1>
+  <p>Strong partnerships that enhance our students' educational experience and open doors to the future</p>
+</div>
+
+<section class="collab-body">
+  <div class="container">
+    <div class="section-header" style="text-align:center;margin-bottom:48px;">
+      <h2 class="section-title">Our <span>Partners</span></h2>
+      <div class="divider" style="margin:12px auto;"></div>
+      <p class="section-sub">Organisations that share our vision for quality education and youth empowerment</p>
+    </div>
+    {% if collabs %}
+    <div class="collab-grid">
+      {% for c in collabs %}
+      <div class="collab-card">
+        <div class="collab-logo">
+          {% if c.logo %}<img src="{{ url_for('static',filename=c.logo) }}" alt="{{ c.partner_name }}"/>
+          {% else %}<i class="fas fa-handshake"></i>{% endif %}
+        </div>
+        {% if c.since %}<div class="since">Partners since {{ c.since }}</div>{% endif %}
+        <h4>{{ c.partner_name }}</h4>
+        {% if c.description %}<p>{{ c.description }}</p>{% endif %}
+        {% if c.website %}<a href="{{ c.website }}" target="_blank" class="visit">Visit Website <i class="fas fa-external-link-alt"></i></a>{% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div style="text-align:center;padding:60px;color:var(--muted);">
+      <i class="fas fa-handshake" style="font-size:3rem;color:#ddd;display:block;margin-bottom:16px;"></i>
+      <h3 style="color:var(--navy);">Partnerships Coming Soon</h3>
+      <p>Our collaboration partners will be featured here.</p>
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+<section class="why-section">
+  <div class="container">
+    <div class="section-header" style="text-align:center;margin-bottom:40px;">
+      <h2 class="section-title">Why <span>Partner With Us?</span></h2>
+      <div class="divider" style="margin:12px auto;"></div>
+    </div>
+    <div class="why-grid">
+      <div class="why-card"><div class="why-icon"><i class="fas fa-users"></i></div><h4>Large Student Body</h4><p>Access to hundreds of motivated students at O-Level and A-Level stages of their academic journey.</p></div>
+      <div class="why-card"><div class="why-icon"><i class="fas fa-tools"></i></div><h4>Vocational Focus</h4><p>Unique blend of academic and vocational programs means students are practically skilled and work-ready.</p></div>
+      <div class="why-card"><div class="why-icon"><i class="fas fa-certificate"></i></div><h4>Academic Excellence</h4><p>Strong track record of UCE and UACE results with dedicated, qualified teaching staff across all subjects.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="cta-collab">
+  <h2>Interested in Partnering With Us?</h2>
+  <p>We welcome collaborations with universities, NGOs, businesses, and government institutions that share our values</p>
+  <a href="{{ url_for('about') }}" class="btn btn-gold"><i class="fas fa-envelope"></i> Get In Touch</a>
+</section>
+{% endblock %}

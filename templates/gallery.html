@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+{% block title %}Gallery – St Mark{% endblock %}
+{% block extra_css %}
+<style>
+.gallery-hero{background:linear-gradient(135deg,var(--navy),var(--deep-blue));padding:60px 24px;text-align:center;color:white;}
+.gallery-hero h1{font-family:'Playfair Display',serif;font-size:2.6rem;margin-bottom:12px;}
+.gallery-body{padding:48px 24px;}
+.filter-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:32px;justify-content:center;}
+.filter-tab{padding:8px 20px;border-radius:20px;font-size:.78rem;font-weight:700;border:1.5px solid #ddd;background:white;cursor:pointer;transition:.2s;letter-spacing:.5px;text-transform:uppercase;color:var(--muted);}
+.filter-tab.active,.filter-tab:hover{background:var(--gold);border-color:var(--gold);color:var(--navy);}
+.masonry-grid{max-width:1200px;margin:0 auto;columns:4;column-gap:12px;}
+.masonry-item{break-inside:avoid;margin-bottom:12px;border-radius:8px;overflow:hidden;position:relative;cursor:pointer;transition:.3s;}
+.masonry-item:hover .overlay{opacity:1;}
+.masonry-item img{width:100%;display:block;transition:.3s;}
+.masonry-item:hover img{transform:scale(1.03);}
+.masonry-placeholder{width:100%;aspect-ratio:1;background:linear-gradient(135deg,var(--navy),var(--mid-blue));display:flex;align-items:center;justify-content:center;font-size:2.5rem;}
+.overlay{position:absolute;inset:0;background:rgba(10,22,40,.6);opacity:0;transition:.3s;display:flex;align-items:center;justify-content:center;}
+.overlay i{color:white;font-size:1.5rem;}
+.cat-badge{position:absolute;bottom:8px;left:8px;background:rgba(201,168,76,.9);color:var(--navy);font-size:.62rem;font-weight:700;padding:3px 8px;border-radius:10px;text-transform:uppercase;letter-spacing:.5px;}
+.empty-state{text-align:center;padding:80px;color:var(--muted);}
+/* LIGHTBOX */
+#lightbox{display:none;position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:9998;align-items:center;justify-content:center;}
+#lightbox.open{display:flex;}
+#lb-img{max-width:90vw;max-height:85vh;border-radius:8px;}
+#lb-close{position:absolute;top:20px;right:24px;color:white;font-size:2rem;cursor:pointer;background:none;border:none;}
+#lb-info{position:absolute;bottom:24px;color:rgba(255,255,255,.8);font-size:.85rem;text-align:center;}
+@media(max-width:900px){.masonry-grid{columns:3;}}
+@media(max-width:600px){.masonry-grid{columns:2;}}
+</style>
+{% endblock %}
+{% block content %}
+<section class="gallery-hero">
+  <h1>Photo <span style="color:var(--gold);">Gallery</span></h1>
+  <p>Capturing moments of learning, achievement, and community at St Mark</p>
+</section>
+<section class="gallery-body">
+  <div class="container">
+    <div class="filter-tabs">
+      <button class="filter-tab active" onclick="filterGallery('all',this)">All Photos</button>
+      <button class="filter-tab" onclick="filterGallery('general',this)">General</button>
+      <button class="filter-tab" onclick="filterGallery('sports',this)">Sports</button>
+      <button class="filter-tab" onclick="filterGallery('innovations',this)">Innovations</button>
+      <button class="filter-tab" onclick="filterGallery('events',this)">Events</button>
+      <button class="filter-tab" onclick="filterGallery('academics',this)">Academics</button>
+    </div>
+    {% if photos %}
+    <div class="masonry-grid" id="gallery-grid">
+      {% for p in photos %}
+      <div class="masonry-item" data-cat="{{ p.category }}" onclick="openLightbox('{{ url_for('static',filename=p.file_path) if p.file_path else '' }}','{{ p.title or '' }}','{{ p.category }}')">
+        {% if p.file_path %}<img src="{{ url_for('static',filename=p.file_path) }}" alt="{{ p.title or 'Gallery photo' }}" loading="lazy"/>
+        {% else %}<div class="masonry-placeholder">📷</div>{% endif %}
+        <div class="overlay"><i class="fas fa-expand"></i></div>
+        <span class="cat-badge">{{ p.category }}</span>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <i class="fas fa-images" style="font-size:3rem;color:#ddd;display:block;margin-bottom:16px;"></i>
+      <h3 style="color:var(--navy);">Gallery Coming Soon</h3>
+      <p>Photos will be uploaded by the school administrator.</p>
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+<!-- LIGHTBOX -->
+<div id="lightbox" onclick="if(event.target===this)closeLightbox()">
+  <button id="lb-close" onclick="closeLightbox()"><i class="fas fa-times"></i></button>
+  <img id="lb-img" src="" alt=""/>
+  <div id="lb-info"></div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+function filterGallery(cat,btn){
+  document.querySelectorAll('.filter-tab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.masonry-item').forEach(item=>{
+    item.style.display=(cat==='all'||item.dataset.cat===cat)?'':'none';
+  });
+}
+function openLightbox(src,title,cat){
+  if(!src)return;
+  document.getElementById('lb-img').src=src;
+  document.getElementById('lb-info').textContent=title?(title+' – '+cat):cat;
+  document.getElementById('lightbox').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function closeLightbox(){
+  document.getElementById('lightbox').classList.remove('open');
+  document.body.style.overflow='';
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeLightbox();});
+</script>
+{% endblock %}

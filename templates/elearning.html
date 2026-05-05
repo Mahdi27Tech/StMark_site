@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+{% block title %}E-Learning – St Mark{% endblock %}
+{% block extra_css %}
+<style>
+.page-banner{background:linear-gradient(135deg,var(--navy),var(--deep-blue));padding:70px 24px;text-align:center;color:white;position:relative;overflow:hidden;}
+.page-banner h1{font-family:'Playfair Display',serif;font-size:2.8rem;margin-bottom:12px;}
+.page-banner p{color:rgba(255,255,255,.7);}
+.el-body{padding:56px 24px;}
+.type-filter{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:36px;justify-content:center;}
+.tf-btn{padding:8px 20px;border-radius:20px;font-size:.78rem;font-weight:700;border:1.5px solid #e0e0e0;background:white;cursor:pointer;transition:.2s;color:var(--muted);}
+.tf-btn.active,.tf-btn:hover{background:var(--gold);border-color:var(--gold);color:var(--navy);}
+.res-grid{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:20px;}
+.res-card{background:white;border-radius:12px;padding:22px;box-shadow:0 2px 12px rgba(0,0,0,.07);transition:.3s;display:flex;gap:16px;align-items:flex-start;}
+.res-card:hover{transform:translateY(-3px);box-shadow:0 8px 28px rgba(0,0,0,.12);}
+.res-icon{width:48px;height:48px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0;}
+.type-note{background:#e3f2fd;color:#1565c0;}
+.type-quiz{background:#f3e5f5;color:#6a1b9a;}
+.type-textbook{background:#e8f5e9;color:#1b5e20;}
+.type-video{background:#fff3e0;color:#e65100;}
+.res-meta{flex:1;}
+.res-meta h5{font-family:'Playfair Display',serif;color:var(--navy);margin-bottom:4px;font-size:.95rem;line-height:1.3;}
+.res-meta .sub{font-size:.75rem;color:var(--gold);font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;}
+.res-meta .info{font-size:.75rem;color:var(--muted);}
+.res-meta .desc{font-size:.8rem;color:var(--muted);margin-top:4px;}
+.dl-btn{display:inline-flex;align-items:center;gap:5px;margin-top:10px;font-size:.75rem;font-weight:700;color:white;background:var(--navy);padding:5px 14px;border-radius:14px;transition:.2s;}
+.dl-btn:hover{background:var(--mid-blue);}
+.login-prompt{background:linear-gradient(135deg,var(--navy),var(--deep-blue));border-radius:16px;padding:40px;text-align:center;color:white;max-width:600px;margin:0 auto;}
+.login-prompt h3{font-family:'Playfair Display',serif;font-size:1.4rem;color:var(--gold);margin-bottom:12px;}
+.login-prompt p{color:rgba(255,255,255,.7);margin-bottom:24px;}
+.empty-state{text-align:center;padding:80px;color:var(--muted);}
+@media(max-width:800px){.res-grid{grid-template-columns:1fr 1fr;}}
+@media(max-width:500px){.res-grid{grid-template-columns:1fr;}}
+</style>
+{% endblock %}
+{% block content %}
+<div class="page-banner">
+  <h1>E-<span style="color:var(--gold);">Learning</span></h1>
+  <p>Access notes, quizzes, textbooks, and videos uploaded by your teachers</p>
+</div>
+<section class="el-body">
+  <div class="container">
+    {% if current_user.is_authenticated and current_user.__class__.__name__ == 'Student' %}
+    <div style="background:#fff8e1;border-radius:10px;padding:14px 20px;display:flex;align-items:center;gap:10px;max-width:700px;margin:0 auto 32px;font-size:.85rem;color:#856404;">
+      <i class="fas fa-graduation-cap" style="font-size:1.1rem;"></i>
+      Showing resources for <strong>{{ current_user.level }} – {{ current_user.form }}</strong>. Login to see all your class materials.
+    </div>
+    {% endif %}
+
+    {% if resources %}
+    <div class="type-filter">
+      <button class="tf-btn active" onclick="filterRes('all',this)"><i class="fas fa-th"></i> All</button>
+      <button class="tf-btn" onclick="filterRes('note',this)"><i class="fas fa-file-alt"></i> Notes</button>
+      <button class="tf-btn" onclick="filterRes('quiz',this)"><i class="fas fa-question-circle"></i> Quizzes</button>
+      <button class="tf-btn" onclick="filterRes('textbook',this)"><i class="fas fa-book"></i> Textbooks</button>
+      <button class="tf-btn" onclick="filterRes('video',this)"><i class="fas fa-video"></i> Videos</button>
+    </div>
+    <div class="res-grid" id="res-grid">
+      {% for r in resources %}
+      <div class="res-card" data-type="{{ r.type }}">
+        <div class="res-icon type-{{ r.type }}">
+          {% if r.type=='note' %}<i class="fas fa-file-alt"></i>
+          {% elif r.type=='quiz' %}<i class="fas fa-question-circle"></i>
+          {% elif r.type=='textbook' %}<i class="fas fa-book"></i>
+          {% else %}<i class="fas fa-video"></i>{% endif %}
+        </div>
+        <div class="res-meta">
+          <div class="sub">{{ r.type|title }}{% if r.subject %} · {{ r.subject.name }}{% endif %}</div>
+          <h5>{{ r.title }}</h5>
+          {% if r.description %}<div class="desc">{{ r.description[:80] }}</div>{% endif %}
+          <div class="info">
+            {% if r.level %}{{ r.level }}{% if r.form %} · {{ r.form }}{% endif %} · {% endif %}
+            {{ r.uploaded_at.strftime('%d %b %Y') }}
+          </div>
+          <a href="{{ url_for('static',filename=r.file_path) }}" target="_blank" class="dl-btn"><i class="fas fa-download"></i> Download</a>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% elif not current_user.is_authenticated %}
+    <div class="login-prompt">
+      <h3><i class="fas fa-lock"></i> Student Access Required</h3>
+      <p>Login to your student portal to access all learning resources, notes, quizzes, and textbooks uploaded by your teachers.</p>
+      <div style="display:flex;gap:12px;justify-content:center;">
+        <a href="{{ url_for('student_login') }}" class="btn btn-gold"><i class="fas fa-sign-in-alt"></i> Student Login</a>
+        <a href="{{ url_for('teacher_login') }}" class="btn btn-outline" style="color:white;border-color:rgba(255,255,255,.4);"><i class="fas fa-chalkboard-teacher"></i> Teacher Login</a>
+      </div>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <i class="fas fa-folder-open" style="font-size:3rem;color:#ddd;display:block;margin-bottom:16px;"></i>
+      <h3 style="color:var(--navy);">No Resources Yet</h3>
+      <p>Your teachers haven't uploaded resources yet. Check back soon!</p>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
+{% block extra_js %}
+<script>
+function filterRes(type,btn){
+  document.querySelectorAll('.tf-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.res-card').forEach(c=>{
+    c.style.display=(type==='all'||c.dataset.type===type)?'':'none';
+  });
+}
+</script>
+{% endblock %}

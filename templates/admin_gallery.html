@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% block title %}Gallery – Admin{% endblock %}
+{% block extra_css %}
+<style>
+.admin-bar{background:#111;color:var(--gold);padding:10px 24px;display:flex;align-items:center;justify-content:space-between;font-size:.8rem;border-bottom:1px solid rgba(201,168,76,.2);}
+.admin-bar .admin-label{display:flex;align-items:center;gap:8px;font-weight:700;letter-spacing:1px;text-transform:uppercase;}
+.admin-nav{background:#1a1a1a;border-bottom:1px solid rgba(201,168,76,.15);padding:0 24px;}
+.admin-nav-inner{max-width:1200px;margin:0 auto;display:flex;overflow-x:auto;}
+.admin-nav a{color:rgba(255,255,255,.6);font-size:.78rem;font-weight:700;padding:13px 18px;display:flex;align-items:center;gap:6px;border-bottom:2px solid transparent;text-transform:uppercase;letter-spacing:.5px;white-space:nowrap;transition:.2s;}
+.admin-nav a:hover,.admin-nav a.active{color:var(--gold);border-bottom-color:var(--gold);}
+.admin-body{max-width:1200px;margin:0 auto;padding:32px 24px;}
+.add-form{background:white;border-radius:12px;padding:28px;box-shadow:0 2px 12px rgba(0,0,0,.07);margin-bottom:28px;}
+.add-form h3{font-family:'Playfair Display',serif;color:var(--navy);margin-bottom:20px;font-size:1.1rem;}
+.photo-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;}
+.photo-item{position:relative;border-radius:8px;overflow:hidden;aspect-ratio:1;}
+.photo-item img{width:100%;height:100%;object-fit:cover;}
+.photo-item .del-btn{position:absolute;top:6px;right:6px;background:rgba(192,57,43,.9);color:white;border:none;border-radius:50%;width:26px;height:26px;cursor:pointer;font-size:.75rem;display:flex;align-items:center;justify-content:center;}
+.photo-item .photo-info{position:absolute;bottom:0;left:0;right:0;background:rgba(0,0,0,.7);color:white;padding:6px 8px;font-size:.65rem;}
+@media(max-width:768px){.photo-grid{grid-template-columns:repeat(3,1fr);}}
+</style>
+{% endblock %}
+{% block content %}
+<div class="admin-bar"><div class="admin-label"><i class="fas fa-shield-alt"></i>Administrator Panel</div><a href="{{ url_for('admin_logout') }}" style="color:rgba(255,255,255,.5);font-size:.78rem;"><i class="fas fa-sign-out-alt"></i>Logout</a></div>
+<div class="admin-nav"><div class="admin-nav-inner">
+  <a href="{{ url_for('admin_dashboard') }}"><i class="fas fa-tachometer-alt"></i>Dashboard</a>
+  <a href="{{ url_for('admin_students') }}"><i class="fas fa-user-graduate"></i>Students</a>
+  <a href="{{ url_for('admin_teachers') }}"><i class="fas fa-chalkboard-teacher"></i>Teachers</a>
+  <a href="{{ url_for('admin_staff') }}"><i class="fas fa-users"></i>Staff</a>
+  <a href="{{ url_for('admin_subjects') }}"><i class="fas fa-book"></i>Subjects</a>
+  <a href="{{ url_for('admin_fees') }}"><i class="fas fa-money-bill"></i>Fees</a>
+  <a href="{{ url_for('admin_news') }}"><i class="fas fa-newspaper"></i>News</a>
+  <a href="{{ url_for('admin_gallery') }}" class="active"><i class="fas fa-images"></i>Gallery</a>
+  <a href="{{ url_for('admin_collaborations') }}"><i class="fas fa-handshake"></i>Collaborations</a>
+</div></div>
+<div class="admin-body">
+  <div class="section-title">Photo <span>Gallery Management</span></div><div class="divider"></div>
+  <div class="add-form">
+    <h3><i class="fas fa-upload" style="color:var(--gold);"></i> Upload Photos</h3>
+    <form method="POST" enctype="multipart/form-data"><input type="hidden" name="action" value="add"/>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;">
+        <div class="form-group"><label>Title</label><input type="text" name="title" placeholder="Photo title"/></div>
+        <div class="form-group"><label>Category</label>
+          <select name="category">
+            <option value="general">General</option><option value="sports">Sports</option>
+            <option value="innovations">Innovations</option><option value="events">Events</option>
+            <option value="academics">Academics</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Page Tag (where to show)</label>
+          <select name="page_tag">
+            <option value="home">Home Slider</option><option value="gallery">Gallery</option>
+            <option value="sports">Sports</option><option value="innovations">Innovations</option>
+            <option value="about">About</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group"><label>Select Photos (multiple allowed)</label><input type="file" name="photos" multiple accept="image/*" required/></div>
+      <div class="form-group"><label>Description</label><input type="text" name="description" placeholder="Optional description"/></div>
+      <button type="submit" class="btn btn-gold"><i class="fas fa-upload"></i> Upload Photos</button>
+    </form>
+  </div>
+  <div class="photo-grid">
+    {% for p in photos %}
+    <div class="photo-item">
+      <img src="{{ url_for('static',filename=p.file_path) }}" alt="{{ p.title }}"/>
+      <form method="POST" style="display:contents;" onsubmit="return confirm('Delete this photo?')">
+        <input type="hidden" name="action" value="delete"><input type="hidden" name="id" value="{{ p.id }}">
+        <button type="submit" class="del-btn"><i class="fas fa-times"></i></button>
+      </form>
+      <div class="photo-info">{{ p.category }} | {{ p.page_tag }}</div>
+    </div>
+    {% else %}
+    <p style="color:var(--muted);grid-column:span 5;text-align:center;padding:40px;">No photos uploaded yet.</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

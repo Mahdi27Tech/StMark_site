@@ -1,0 +1,243 @@
+{% extends 'base.html' %}
+{% block title %}Teacher Portal – St Mark{% endblock %}
+{% block extra_css %}
+<style>
+.portal-header{background:linear-gradient(135deg,var(--deep-blue),var(--mid-blue));color:white;padding:40px 24px;}
+.portal-header .inner{max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:20px;}
+.teacher-avatar{width:64px;height:64px;border-radius:50%;background:var(--gold);display:flex;align-items:center;justify-content:center;font-size:1.5rem;color:var(--navy);font-weight:700;flex-shrink:0;}
+.teacher-info h2{font-family:'Playfair Display',serif;font-size:1.4rem;margin-bottom:4px;}
+.teacher-info .meta{font-size:.83rem;color:rgba(255,255,255,.7);display:flex;gap:14px;flex-wrap:wrap;}
+.portal-tabs{background:white;border-bottom:2px solid #f0f0f0;position:sticky;top:60px;z-index:100;}
+.tabs-inner{max-width:1200px;margin:0 auto;display:flex;padding:0 24px;}
+.tab-btn{padding:14px 20px;font-size:.8rem;font-weight:700;color:var(--muted);border:none;background:none;cursor:pointer;border-bottom:3px solid transparent;transition:.2s;letter-spacing:.5px;text-transform:uppercase;display:flex;align-items:center;gap:6px;margin-bottom:-2px;}
+.tab-btn.active{color:var(--gold);border-bottom-color:var(--gold);}
+.portal-body{max-width:1200px;margin:0 auto;padding:32px 24px;}
+.tab-content{display:none;}
+.tab-content.active{display:block;}
+
+.form-card{background:white;border-radius:12px;padding:28px;box-shadow:0 2px 12px rgba(0,0,0,.07);margin-bottom:24px;}
+.form-card h3{font-family:'Playfair Display',serif;color:var(--navy);margin-bottom:20px;display:flex;align-items:center;gap:8px;font-size:1.1rem;}
+.form-row{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+.marks-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
+.score-input{text-align:center;font-size:1.1rem;font-weight:700;}
+
+.recent-badge{
+  display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:12px;
+  background:#fff8e1;color:#e65100;font-size:.72rem;font-weight:700;
+}
+
+.res-type-btn{
+  display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 20px;
+  border:2px solid #e0e0e0;border-radius:10px;cursor:pointer;transition:.2s;background:white;
+  font-size:.78rem;font-weight:700;color:var(--muted);
+}
+.res-type-btn:hover,.res-type-btn.selected{border-color:var(--gold);color:var(--gold);background:#fffbf0;}
+.res-type-btn i{font-size:1.6rem;}
+.type-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px;}
+
+@media(max-width:600px){.form-row,.marks-row{grid-template-columns:1fr 1fr;}.type-grid{grid-template-columns:repeat(2,1fr);}}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="portal-header">
+  <div class="inner">
+    <div class="teacher-avatar">{{ current_user.full_name[0] }}</div>
+    <div class="teacher-info">
+      <h2>{{ current_user.full_name }}</h2>
+      <div class="meta">
+        <span><i class="fas fa-id-badge"></i>{{ current_user.teacher_id }}</span>
+        <span><i class="fas fa-book"></i>{{ current_user.subject }}</span>
+        {% if current_user.department %}<span><i class="fas fa-building"></i>{{ current_user.department }}</span>{% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="portal-tabs">
+  <div class="tabs-inner">
+    <button class="tab-btn active" onclick="switchTab('marks',this)"><i class="fas fa-edit"></i>Update Marks</button>
+    <button class="tab-btn" onclick="switchTab('upload',this)"><i class="fas fa-upload"></i>Upload Resources</button>
+    <button class="tab-btn" onclick="switchTab('myres',this)"><i class="fas fa-folder-open"></i>My Resources</button>
+  </div>
+</div>
+
+<div class="portal-body">
+
+  <!-- MARKS TAB -->
+  <div class="tab-content active" id="tab-marks">
+    <div class="form-card">
+      <h3><i class="fas fa-edit" style="color:var(--gold);"></i> Enter / Update Student Marks</h3>
+      <form method="POST" action="{{ url_for('update_marks') }}">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Student</label>
+            <select name="student_id" required>
+              <option value="">-- Select Student --</option>
+              {% for s in students %}
+              <option value="{{ s.id }}">{{ s.full_name }} ({{ s.form }} | {{ s.level }})</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Subject</label>
+            <select name="subject_id" required>
+              <option value="">-- Select Subject --</option>
+              {% for sub in subjects %}
+              <option value="{{ sub.id }}">{{ sub.name }} ({{ sub.level }})</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Term</label>
+            <select name="term" required>
+              <option>Term 1</option><option>Term 2</option><option>Term 3</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group" style="max-width:200px;">
+          <label>Academic Year</label>
+          <input type="number" name="year" value="{{ now.year if now else 2024 }}" min="2020" max="2030" required/>
+        </div>
+        <h4 style="color:var(--navy);margin:20px 0 12px;font-size:.9rem;text-transform:uppercase;letter-spacing:1px;">Scores (out of 100)</h4>
+        <div class="marks-row">
+          <div class="form-group">
+            <label>BOT — Beginning of Term (20%)</label>
+            <input type="number" name="bot" class="score-input" min="0" max="100" step="0.5" placeholder="0" required/>
+          </div>
+          <div class="form-group">
+            <label>MOT — Middle of Term (30%)</label>
+            <input type="number" name="mot" class="score-input" min="0" max="100" step="0.5" placeholder="0" required/>
+          </div>
+          <div class="form-group">
+            <label>EOT — End of Term (50%)</label>
+            <input type="number" name="eot" class="score-input" min="0" max="100" step="0.5" placeholder="0" required/>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Remarks (optional)</label>
+          <input type="text" name="remarks" placeholder="e.g. Good improvement, Needs more practice..."/>
+        </div>
+        <button type="submit" class="btn btn-gold"><i class="fas fa-save"></i> Save Marks</button>
+      </form>
+    </div>
+    <div class="form-card" style="background:#f8f6f0;">
+      <p style="font-size:.83rem;color:var(--muted);">
+        <i class="fas fa-info-circle" style="color:var(--gold);"></i>
+        <strong>Grading Guide:</strong> D1(80+) D2(70-79) C3(65-69) C4(60-64) C5(55-59) C6(50-54) P7(45-49) P8(40-44) F9(&lt;40) &nbsp;|&nbsp;
+        Total = BOT×20% + MOT×30% + EOT×50%
+      </p>
+    </div>
+  </div>
+
+  <!-- UPLOAD TAB -->
+  <div class="tab-content" id="tab-upload">
+    <div class="form-card">
+      <h3><i class="fas fa-cloud-upload-alt" style="color:var(--gold);"></i>Upload Learning Resource</h3>
+      <form method="POST" action="{{ url_for('upload_resource') }}" enctype="multipart/form-data">
+        <p style="font-size:.85rem;color:var(--muted);margin-bottom:20px;">Select resource type:</p>
+        <div class="type-grid">
+          {% set types=[('note','fas fa-file-alt','Notes'),('quiz','fas fa-question-circle','Quiz'),('textbook','fas fa-book','Textbook'),('video','fas fa-video','Video')] %}
+          {% for val,icon,label in types %}
+          <label class="res-type-btn" onclick="selectType(this,'{{ val }}')">
+            <i class="{{ icon }}"></i>{{ label }}
+          </label>
+          {% endfor %}
+        </div>
+        <input type="hidden" name="type" id="resType" value="note"/>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Title</label>
+            <input type="text" name="title" placeholder="e.g. Chapter 3 Notes – Photosynthesis" required/>
+          </div>
+          <div class="form-group">
+            <label>Subject</label>
+            <select name="subject_id">
+              <option value="">-- All Subjects --</option>
+              {% for sub in subjects %}
+              <option value="{{ sub.id }}">{{ sub.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Level</label>
+            <select name="level">
+              <option value="">All Levels</option>
+              <option value="O-Level">O-Level</option>
+              <option value="A-Level">A-Level</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Form/Class</label>
+            <select name="form">
+              <option value="">All Forms</option>
+              {% for f in ['S1','S2','S3','S4','S5','S6'] %}
+              <option value="{{ f }}">{{ f }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-group" style="grid-column:span 2;">
+            <label>Description (optional)</label>
+            <input type="text" name="description" placeholder="Brief description of this resource"/>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Select File</label>
+          <input type="file" name="file" required accept=".pdf,.doc,.docx,.pptx,.mp4,.jpg,.png"/>
+          <small style="color:var(--muted);">Accepted: PDF, Word, PowerPoint, Video, Images (max 50MB)</small>
+        </div>
+        <button type="submit" class="btn btn-gold"><i class="fas fa-upload"></i> Upload Resource</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MY RESOURCES TAB -->
+  <div class="tab-content" id="tab-myres">
+    {% if resources %}
+    <div class="card">
+      <div class="table-wrap">
+        <table>
+          <tr><th>Title</th><th>Type</th><th>Subject</th><th>Level</th><th>Form</th><th>Uploaded</th><th>Action</th></tr>
+          {% for r in resources %}
+          <tr>
+            <td><strong>{{ r.title }}</strong>{% if r.description %}<br><small style="color:var(--muted);">{{ r.description[:50] }}</small>{% endif %}</td>
+            <td><span class="recent-badge">{{ r.type }}</span></td>
+            <td>{{ r.subject.name if r.subject else '—' }}</td>
+            <td>{{ r.level or '—' }}</td><td>{{ r.form or '—' }}</td>
+            <td style="font-size:.8rem;">{{ r.uploaded_at.strftime('%d %b %Y') }}</td>
+            <td><a href="{{ url_for('static',filename=r.file_path) }}" target="_blank" class="btn btn-outline" style="padding:5px 12px;font-size:.72rem;"><i class="fas fa-eye"></i> View</a></td>
+          </tr>
+          {% endfor %}
+        </table>
+      </div>
+    </div>
+    {% else %}
+    <div style="text-align:center;padding:60px 20px;color:var(--muted);">
+      <i class="fas fa-folder-open" style="font-size:3rem;margin-bottom:16px;color:#ddd;display:block;"></i>
+      <h3 style="color:var(--navy);">No Resources Uploaded Yet</h3>
+      <p>Use the Upload tab to share notes, quizzes, and textbooks with your students.</p>
+    </div>
+    {% endif %}
+  </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function switchTab(name,btn){
+  document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  btn.classList.add('active');
+}
+function selectType(el,val){
+  document.querySelectorAll('.res-type-btn').forEach(b=>b.classList.remove('selected'));
+  el.classList.add('selected');
+  document.getElementById('resType').value=val;
+}
+document.querySelector('.res-type-btn').classList.add('selected');
+</script>
+{% endblock %}
